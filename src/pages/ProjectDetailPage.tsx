@@ -74,7 +74,7 @@ export default function ProjectDetailPage() {
       {project && (
         <Seo
           type="article"
-          title={`${project.title} — Work`}
+          title={`${project.title} — ${data.content.settings.site_name || 'Work'}`}
           description={project.short_description}
           image={project.cover_image}
           path={`/work/${project.slug}`}

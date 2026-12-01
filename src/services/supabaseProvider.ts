@@ -21,9 +21,33 @@ const PROJECT_COLUMNS =
 
 const PROJECT_WITH_IMAGES = `${PROJECT_COLUMNS},project_images(id,project_id,url,alt,sort_order)`;
 
-type RawProject = Omit<Project, 'images'> & { project_images?: ProjectImage[] };
+export type RawProject = Omit<Project, 'images'> & { project_images?: ProjectImage[] };
 
-function normalizeProject(raw: RawProject): Project {
+/**
+ * Published content baked into index.html at build time by
+ * scripts/prerender.mjs, so the first render shows the real content instead
+ * of the placeholders in defaults.ts while the live request is in flight.
+ */
+export function readSnapshot(): PortfolioData | null {
+  if (typeof window === 'undefined') return null;
+  const raw = (window as unknown as { __PORTFOLIO_SNAPSHOT__?: unknown }).__PORTFOLIO_SNAPSHOT__ as
+    | {
+        projects?: RawProject[];
+        skills?: Skill[];
+        experience?: Experience[];
+        contentRows?: Array<{ key: string; value: unknown }>;
+      }
+    | undefined;
+  if (!raw || !Array.isArray(raw.projects) || !Array.isArray(raw.contentRows)) return null;
+  return {
+    projects: raw.projects.map(normalizeProject),
+    skills: raw.skills ?? [],
+    experience: raw.experience ?? [],
+    content: mergeContent(raw.contentRows),
+  };
+}
+
+export function normalizeProject(raw: RawProject): Project {
   const { project_images, ...rest } = raw;
   return {
     ...rest,
@@ -37,7 +61,7 @@ function fail(context: string, error: { message: string } | null): void {
 }
 
 /** Merge stored rows over defaults so a missing key never blanks the site. */
-function mergeContent(rows: Array<{ key: string; value: unknown }>): SiteContent {
+export function mergeContent(rows: Array<{ key: string; value: unknown }>): SiteContent {
   const merged = structuredClone(DEFAULT_CONTENT);
   for (const row of rows) {
     const key = row.key as SiteContentKey;

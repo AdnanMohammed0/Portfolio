@@ -68,18 +68,18 @@ export function PersonSchema({ content }: { content: SiteContent }) {
     name: settings.site_name,
     ...(alternateName.length > 0 ? { alternateName } : {}),
     url,
-    jobTitle: 'AI Engineer & Developer',
+    jobTitle: 'Software Developer',
     description: about.short_bio,
     ...(about.profile_image ? { image: about.profile_image } : {}),
     ...(contact.email ? { email: `mailto:${contact.email}` } : {}),
     ...(contact.location ? { address: { '@type': 'PostalAddress', addressLocality: contact.location } } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
     knowsAbout: [
+      'Software Development',
+      'Web Development',
+      'Mobile App Development',
       'Artificial Intelligence',
       'Machine Learning',
-      'Software Development',
-      'Computer Vision',
-      'Web Development',
     ],
   };
 

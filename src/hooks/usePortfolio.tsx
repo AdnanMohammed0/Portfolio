@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { PortfolioData } from '@/types';
 import { content } from '@/services/content';
+import { readSnapshot } from '@/services/supabaseProvider';
 import {
   DEFAULT_CONTENT,
   DEFAULT_EXPERIENCE,
@@ -33,7 +34,7 @@ const FALLBACK: PortfolioData = {
 const PortfolioContext = createContext<PortfolioState | null>(null);
 
 export function PortfolioProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<PortfolioData>(FALLBACK);
+  const [data, setData] = useState<PortfolioData>(() => readSnapshot() ?? FALLBACK);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
